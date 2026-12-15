@@ -17,8 +17,41 @@ import subprocess
 import sys
 import time
 
+import scitex_logging as slogging
+
 from ._security import validate_command
 from ._types import CommandInput, ShellResult
+
+logger = slogging.getLogger(__name__)
+# verbose=True echoes the command and relays the child's output verbatim;
+# that relay is payload, so it goes through the prefix-free console.
+_out = slogging.getPlainConsole(__name__)
+
+
+class _LineRelay:
+    """Relay streamed bytes to the plain console one complete line at a time.
+
+    Chunks from a non-blocking pipe can end mid-line; the tail is held until
+    its newline arrives (or ``close()`` flushes it).
+    """
+
+    def __init__(self, color: str | None = None) -> None:
+        self._color = color
+        self._pending = ""
+
+    def _emit(self, line: str) -> None:
+        _out.emit(_color(line, self._color) if self._color else line)
+
+    def feed(self, chunk: bytes) -> None:
+        text = self._pending + chunk.decode("utf-8", errors="replace")
+        *lines, self._pending = text.split("\n")
+        for line in lines:
+            self._emit(line)
+
+    def close(self) -> None:
+        if self._pending:
+            self._emit(self._pending)
+            self._pending = ""
 
 
 # Minimal ANSI-color helper — replaces scitex.str.color_text so the package
@@ -86,7 +119,7 @@ def execute(
 
     if verbose:
         cmd_display = " ".join(command_str_or_list)
-        print(scitex.str.color_text(f"{cmd_display}", "yellow"))
+        _out.emit(scitex.str.color_text(f"{cmd_display}", "yellow"))
 
     if stream_output:
         # Use real-time streaming mode
@@ -128,9 +161,9 @@ def _execute_buffered(
 
     if verbose:
         if stdout:
-            print(stdout)
+            _out.emit(stdout)
         if stderr:
-            print(scitex.str.color_text(stderr, "red"))
+            _out.emit(scitex.str.color_text(stderr, "red"))
 
     return result
 
@@ -155,6 +188,8 @@ def _execute_with_streaming(
 
     stdout_data = []
     stderr_data = []
+    stdout_relay = _LineRelay()
+    stderr_relay = _LineRelay(color="red")
     start_time = time.time()
 
     # Use non-blocking reads
@@ -174,7 +209,7 @@ def _execute_with_streaming(
                 process.kill()
                 timeout_msg = f"Command timed out after {timeout} seconds"
                 if verbose:
-                    print(scitex.str.color_text(timeout_msg, "red"), flush=True)
+                    logger.error(timeout_msg)
                 stderr_data.append(timeout_msg.encode())
                 break
 
@@ -187,8 +222,7 @@ def _execute_with_streaming(
                 if chunk:
                     stdout_data.append(chunk)
                     if verbose:
-                        text = chunk.decode("utf-8", errors="replace")
-                        print(text, end="", flush=True)
+                        stdout_relay.feed(chunk)
             except (IOError, BlockingIOError):
                 pass
 
@@ -198,8 +232,7 @@ def _execute_with_streaming(
                 if chunk:
                     stderr_data.append(chunk)
                     if verbose:
-                        text = chunk.decode("utf-8", errors="replace")
-                        print(scitex.str.color_text(text, "red"), end="", flush=True)
+                        stderr_relay.feed(chunk)
             except (IOError, BlockingIOError):
                 pass
 
@@ -211,8 +244,7 @@ def _execute_with_streaming(
                     if chunk:
                         stdout_data.append(chunk)
                         if verbose:
-                            text = chunk.decode("utf-8", errors="replace")
-                            print(text, end="", flush=True)
+                            stdout_relay.feed(chunk)
                 except (IOError, BlockingIOError):
                     pass
 
@@ -221,10 +253,7 @@ def _execute_with_streaming(
                     if chunk:
                         stderr_data.append(chunk)
                         if verbose:
-                            text = chunk.decode("utf-8", errors="replace")
-                            print(
-                                scitex.str.color_text(text, "red"), end="", flush=True
-                            )
+                            stderr_relay.feed(chunk)
                 except (IOError, BlockingIOError):
                     pass
                 break
@@ -235,6 +264,10 @@ def _execute_with_streaming(
     except Exception:
         process.kill()
         raise
+    finally:
+        if verbose:
+            stdout_relay.close()
+            stderr_relay.close()
 
     stdout = b"".join(stdout_data).decode("utf-8", errors="replace").strip()
     stderr = b"".join(stderr_data).decode("utf-8", errors="replace").strip()
