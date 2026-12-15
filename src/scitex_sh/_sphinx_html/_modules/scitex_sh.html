@@ -5,15 +5,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_sh &mdash; scitex-sh 0.1.4 documentation</title>
+  <title>scitex_sh &mdash; scitex-sh 0.2.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/sphinx_autodoc_typehints.css?v=057ac668" />
 
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=fd825880"></script>
+      <script src="../_static/documentation_options.js?v=938c9ccc"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -73,7 +74,7 @@
              
   <h1>Source code for scitex_sh</h1><div class="highlight"><pre>
 <span></span><span class="ch">#!/usr/bin/env python3</span>
-<span class="sd">&quot;&quot;&quot;scitex-sh — safe subprocess wrapper (list-only, no shell injection) — standalone.&quot;&quot;&quot;</span>
+<span class="sd">"""scitex-sh — safe subprocess wrapper (list-only, no shell injection) — standalone."""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
@@ -82,12 +83,12 @@
     <span class="kn">from</span><span class="w"> </span><span class="nn">importlib.metadata</span><span class="w"> </span><span class="kn">import</span> <span class="n">version</span> <span class="k">as</span> <span class="n">_v</span>
 
     <span class="k">try</span><span class="p">:</span>
-        <span class="n">__version__</span> <span class="o">=</span> <span class="n">_v</span><span class="p">(</span><span class="s2">&quot;scitex-sh&quot;</span><span class="p">)</span>
+        <span class="n">__version__</span> <span class="o">=</span> <span class="n">_v</span><span class="p">(</span><span class="s2">"scitex-sh"</span><span class="p">)</span>
     <span class="k">except</span> <span class="n">PackageNotFoundError</span><span class="p">:</span>
-        <span class="n">__version__</span> <span class="o">=</span> <span class="s2">&quot;0.0.0+local&quot;</span>
+        <span class="n">__version__</span> <span class="o">=</span> <span class="s2">"0.0.0+local"</span>
     <span class="k">del</span> <span class="n">_v</span><span class="p">,</span> <span class="n">PackageNotFoundError</span>
 <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>  <span class="c1"># pragma: no cover — only on ancient Pythons</span>
-    <span class="n">__version__</span> <span class="o">=</span> <span class="s2">&quot;0.0.0+local&quot;</span>
+    <span class="n">__version__</span> <span class="o">=</span> <span class="s2">"0.0.0+local"</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 
 <span class="n">__FILE__</span> <span class="o">=</span> <span class="vm">__file__</span>
@@ -105,23 +106,23 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">sh</span><span class="p">(</span>
     <span class="n">command_str_or_list</span><span class="p">:</span> <span class="n">CommandInput</span><span class="p">,</span>
     <span class="n">verbose</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-    <span class="n">return_as</span><span class="p">:</span> <span class="n">ReturnFormat</span> <span class="o">=</span> <span class="s2">&quot;dict&quot;</span><span class="p">,</span>
+    <span class="n">return_as</span><span class="p">:</span> <span class="n">ReturnFormat</span> <span class="o">=</span> <span class="s2">"dict"</span><span class="p">,</span>
     <span class="n">timeout</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">stream_output</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">ShellResult</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Executes a shell command safely (list format only).</span>
 
 <span class="sd">    Parameters:</span>
 <span class="sd">    - command_str_or_list: Command to execute (MUST be list format)</span>
 <span class="sd">    - verbose: Whether to print command and output</span>
-<span class="sd">    - return_as: Return format (&quot;dict&quot; or &quot;str&quot;)</span>
+<span class="sd">    - return_as: Return format ("dict" or "str")</span>
 <span class="sd">    - timeout: Timeout in seconds (None for no timeout)</span>
 <span class="sd">    - stream_output: Whether to stream output in real-time (default: False)</span>
 
 <span class="sd">    Returns:</span>
-<span class="sd">    - If return_as=&quot;str&quot;: output string</span>
-<span class="sd">    - If return_as=&quot;dict&quot;: ShellResult dict</span>
+<span class="sd">    - If return_as="str": output string</span>
+<span class="sd">    - If return_as="dict": ShellResult dict</span>
 
 <span class="sd">    Security Notes:</span>
 <span class="sd">    - Only list format is allowed to prevent shell injection</span>
@@ -131,15 +132,15 @@
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 <span class="sd">    &gt;&gt;&gt; from scitex.sh import sh</span>
-<span class="sd">    &gt;&gt;&gt; sh([&quot;ls&quot;, &quot;-la&quot;, &quot;/home&quot;])</span>
-<span class="sd">    &gt;&gt;&gt; sh([&quot;git&quot;, &quot;status&quot;])</span>
-<span class="sd">    &gt;&gt;&gt; sh([&quot;sleep&quot;, &quot;10&quot;], timeout=5)  # Will timeout after 5 seconds</span>
-<span class="sd">    &gt;&gt;&gt; sh([&quot;./compile.sh&quot;], stream_output=True)  # Stream output in real-time</span>
+<span class="sd">    &gt;&gt;&gt; sh(["ls", "-la", "/home"])</span>
+<span class="sd">    &gt;&gt;&gt; sh(["git", "status"])</span>
+<span class="sd">    &gt;&gt;&gt; sh(["sleep", "10"], timeout=5)  # Will timeout after 5 seconds</span>
+<span class="sd">    &gt;&gt;&gt; sh(["./compile.sh"], stream_output=True)  # Stream output in real-time</span>
 <span class="sd">    &gt;&gt;&gt;</span>
 <span class="sd">    &gt;&gt;&gt; # For grep-like filtering, use Python:</span>
-<span class="sd">    &gt;&gt;&gt; result = sh([&quot;ls&quot;, &quot;-la&quot;])</span>
-<span class="sd">    &gt;&gt;&gt; filtered = [l for l in result[&#39;stdout&#39;].split(&#39;\\n&#39;) if &#39;.py&#39; in l]</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    &gt;&gt;&gt; result = sh(["ls", "-la"])</span>
+<span class="sd">    &gt;&gt;&gt; filtered = [l for l in result['stdout'].split('\\n') if '.py' in l]</span>
+<span class="sd">    """</span>
     <span class="n">result</span> <span class="o">=</span> <span class="n">execute</span><span class="p">(</span>
         <span class="n">command_str_or_list</span><span class="p">,</span>
         <span class="n">verbose</span><span class="o">=</span><span class="n">verbose</span><span class="p">,</span>
@@ -147,20 +148,20 @@
         <span class="n">stream_output</span><span class="o">=</span><span class="n">stream_output</span><span class="p">,</span>
     <span class="p">)</span>
 
-    <span class="k">if</span> <span class="n">return_as</span> <span class="o">==</span> <span class="s2">&quot;dict&quot;</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">return_as</span> <span class="o">==</span> <span class="s2">"dict"</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">result</span>
     <span class="k">else</span><span class="p">:</span>
-        <span class="k">if</span> <span class="n">result</span><span class="p">[</span><span class="s2">&quot;success&quot;</span><span class="p">]:</span>
-            <span class="k">return</span> <span class="n">result</span><span class="p">[</span><span class="s2">&quot;stdout&quot;</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">result</span><span class="p">[</span><span class="s2">"success"</span><span class="p">]:</span>
+            <span class="k">return</span> <span class="n">result</span><span class="p">[</span><span class="s2">"stdout"</span><span class="p">]</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="k">return</span> <span class="n">result</span><span class="p">[</span><span class="s2">&quot;stderr&quot;</span><span class="p">]</span></div>
+            <span class="k">return</span> <span class="n">result</span><span class="p">[</span><span class="s2">"stderr"</span><span class="p">]</span></div>
 
 
 
 <div class="viewcode-block" id="sh_run">
 <a class="viewcode-back" href="../api.html#scitex_sh.sh_run">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">sh_run</span><span class="p">(</span><span class="n">command</span><span class="p">:</span> <span class="n">CommandInput</span><span class="p">,</span> <span class="n">verbose</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ShellResult</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Executes a shell command and returns detailed results.</span>
 
 <span class="sd">    Parameters:</span>
@@ -173,10 +174,10 @@
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 <span class="sd">    &gt;&gt;&gt; from scitex.sh import sh_run</span>
-<span class="sd">    &gt;&gt;&gt; result = sh_run([&quot;ls&quot;, &quot;-la&quot;])</span>
-<span class="sd">    &gt;&gt;&gt; if result[&#39;success&#39;]:</span>
-<span class="sd">    ...     print(result[&#39;stdout&#39;])</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    &gt;&gt;&gt; result = sh_run(["ls", "-la"])</span>
+<span class="sd">    &gt;&gt;&gt; if result['success']:</span>
+<span class="sd">    ...     print(result['stdout'])</span>
+<span class="sd">    """</span>
     <span class="k">return</span> <span class="n">execute</span><span class="p">(</span><span class="n">command</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="n">verbose</span><span class="p">)</span></div>
 
 
@@ -185,12 +186,12 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">._shell_legacy</span><span class="w"> </span><span class="kn">import</span> <span class="n">run_shellcommand</span><span class="p">,</span> <span class="n">run_shellscript</span>
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
-    <span class="s2">&quot;__version__&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;sh&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;sh_run&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;quote&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;run_shellcommand&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;run_shellscript&quot;</span><span class="p">,</span>
+    <span class="s2">"__version__"</span><span class="p">,</span>
+    <span class="s2">"sh"</span><span class="p">,</span>
+    <span class="s2">"sh_run"</span><span class="p">,</span>
+    <span class="s2">"quote"</span><span class="p">,</span>
+    <span class="s2">"run_shellcommand"</span><span class="p">,</span>
+    <span class="s2">"run_shellscript"</span><span class="p">,</span>
 <span class="p">]</span>
 
 <span class="c1"># EOF</span>
