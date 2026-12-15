@@ -77,3 +77,8 @@ jobs:
     uses: scitex-ai/.github/.github/workflows/rtd-sphinx-build.yml@cd4e545a20a1e35385ffe88f4a963ae3c500819b
     with:
       runs_on: ${{ vars.CI_RUNS_ON || '["ubuntu-latest"]' }}
+      # Carried over from the retired rtd-sphinx-build-on-ubuntu-latest.yml:
+      # warnings fail PRs only, and the wheel-shipped src/scitex_sh/_sphinx_html
+      # bundle is refreshed after develop pushes (now via a bot PR).
+      fail_on_warning: ${{ github.event_name == 'pull_request' }}
+      bundle_dir: ${{ github.ref == 'refs/heads/develop' && 'src/scitex_sh/_sphinx_html' || '' }}
