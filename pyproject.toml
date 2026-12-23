@@ -49,7 +49,7 @@ Documentation = "https://scitex-sh.readthedocs.io"
 where = ["src"]
 
 [tool.setuptools.package-data]
-scitex_sh = ["_skills/**/*.md"]
+scitex_sh = ["_skills/**/*.md", "_sphinx_html/**/*"]
 
 [project.entry-points."scitex_dev.skills"]
 scitex-sh = "scitex_sh"
