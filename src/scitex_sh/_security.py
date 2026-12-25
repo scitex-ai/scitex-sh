@@ -21,14 +21,15 @@ DANGEROUS_CHARS = [";", "|", "&", "$", "`", "\n", ">", "<", "(", ")", "{", "}"]
 
 def validate_command(command_str_or_list: Union[str, List[str]]) -> None:
     """
-    Validates command for security issues.
+    Validates a command list. Shell metacharacters are allowed because
+    execute() passes arguments directly to the program without a shell.
 
     Parameters:
     - command_str_or_list: Command string or list to validate
 
     Raises:
     - TypeError: If command is a string (not allowed for security)
-    - ValueError: If command contains dangerous characters
+    - ValueError: If an argument contains a null byte (NUL)
     """
     if isinstance(command_str_or_list, str):
         raise TypeError(

@@ -105,10 +105,10 @@ def execute(
 
     Returns:
     - ShellResult dict with stdout, stderr, exit_code, success
+    - On timeout, both modes return success=False with a message in stderr.
 
     Raises:
     - TypeError: If command is a string (not allowed for security)
-    - subprocess.TimeoutExpired: If command exceeds timeout
 
     Examples:
     - sh(['ls', '-la'])
@@ -140,23 +140,33 @@ def _execute_buffered(
         stderr=subprocess.PIPE,
     )
 
+    timed_out = False
     try:
         stdout_bytes, stderr_bytes = process.communicate(timeout=timeout)
     except subprocess.TimeoutExpired:
+        timed_out = True
         process.kill()
-        stdout_bytes, stderr_bytes = process.communicate()
+        # A descendant may hold the pipes open after the child exits.
+        try:
+            stdout_bytes, stderr_bytes = process.communicate(timeout=0.1)
+        except subprocess.TimeoutExpired as exc:
+            stdout_bytes = exc.output or b""
+            stderr_bytes = exc.stderr or b""
+            process.stdout.close()
+            process.stderr.close()
+            process.wait()
         timeout_msg = f"Command timed out after {timeout} seconds"
         stderr_bytes = stderr_bytes + b"\n" + timeout_msg.encode("utf-8")
 
-    stdout = stdout_bytes.decode("utf-8").strip()
-    stderr = stderr_bytes.decode("utf-8").strip()
+    stdout = stdout_bytes.decode("utf-8", errors="replace").strip()
+    stderr = stderr_bytes.decode("utf-8", errors="replace").strip()
     exit_code = process.returncode
 
     result: ShellResult = {
         "stdout": stdout,
         "stderr": stderr,
         "exit_code": exit_code,
-        "success": exit_code == 0,
+        "success": not timed_out and exit_code == 0,
     }
 
     if verbose:
@@ -190,6 +200,7 @@ def _execute_with_streaming(
     stderr_data = []
     stdout_relay = _LineRelay()
     stderr_relay = _LineRelay(color="red")
+    timeout_msg = None
     start_time = time.time()
 
     # Use non-blocking reads
@@ -207,11 +218,9 @@ def _execute_with_streaming(
             # Check timeout
             if timeout and (time.time() - start_time) > timeout:
                 process.kill()
+                process.wait()
                 timeout_msg = f"Command timed out after {timeout} seconds"
-                if verbose:
-                    logger.error(timeout_msg)
-                stderr_data.append(timeout_msg.encode())
-                break
+                # Fall through to drain both non-blocking pipes before returning.
 
             # Check if process has finished
             poll_result = process.poll()
@@ -265,9 +274,16 @@ def _execute_with_streaming(
         process.kill()
         raise
     finally:
+        process.stdout.close()
+        process.stderr.close()
         if verbose:
             stdout_relay.close()
             stderr_relay.close()
+
+    if timeout_msg:
+        if verbose:
+            logger.error(timeout_msg)
+        stderr_data.append(b"\n" + timeout_msg.encode())
 
     stdout = b"".join(stdout_data).decode("utf-8", errors="replace").strip()
     stderr = b"".join(stderr_data).decode("utf-8", errors="replace").strip()
@@ -277,7 +293,7 @@ def _execute_with_streaming(
         "stdout": stdout,
         "stderr": stderr,
         "exit_code": exit_code,
-        "success": exit_code == 0,
+        "success": timeout_msg is None and exit_code == 0,
     }
 
     return result
