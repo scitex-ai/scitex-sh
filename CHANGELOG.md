@@ -9,6 +9,13 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Streaming timeouts now wait for the killed command and collect pending
+  output before returning its exit code.
+- Buffered timeouts no longer wait indefinitely for descendants to close
+  inherited pipes. A timeout returns `success=False` even if the command exited 0.
+- Buffered output now uses the same replacement character as streaming output
+  for invalid UTF-8 in stdout and stderr.
+- Corrected the docstrings for timeout results and null bytes in arguments.
 - The release job runs on every runner. Before, it stopped on all runners outside the
   university cluster, because it made its scratch folder under `/data/gpfs`. It now
   uses the folder of the job and checks the image against its known digest.

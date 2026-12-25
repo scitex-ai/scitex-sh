@@ -285,6 +285,50 @@ def test_execute_sleep_longer_than_timeout_returns_success_false():
     assert result["success"] is False
 
 
+def test_execute_streaming_timeout_reports_killed_exit_code():
+    # Arrange
+    import signal
+    from scitex_sh._execute import execute
+    # Act
+    result = execute(["sleep", "2"], verbose=False, stream_output=True, timeout=0.1)
+    # Assert
+    assert result["exit_code"] == -signal.SIGKILL, result
+
+
+def test_execute_buffered_timeout_does_not_wait_for_inherited_pipes():
+    # Arrange
+    import time
+    from scitex_sh._execute import execute
+    cmd = ["sh", "-c", "printf ready; sleep 2 & wait"]
+    # Act
+    start = time.monotonic()
+    result = execute(cmd, verbose=False, timeout=0.2)
+    elapsed = time.monotonic() - start
+    # Assert
+    assert elapsed < 1.5 and result["stdout"] == "ready", elapsed
+
+
+def test_execute_buffered_pipe_timeout_after_parent_exit_is_failure():
+    # Arrange
+    from scitex_sh._execute import execute
+    cmd = ["sh", "-c", "sleep 1 &"]
+    # Act
+    result = execute(cmd, verbose=False, timeout=0.2)
+    # Assert
+    assert result["success"] is False, result
+
+
+def test_execute_streaming_timeout_keeps_pending_output():
+    # Arrange
+    from scitex_sh._execute import execute
+    cmd = ["sh", "-c", "printf ready; exec sleep 2"]
+    # Act
+    # Expire during the first 50 ms pause between reads.
+    result = execute(cmd, verbose=False, stream_output=True, timeout=0.025)
+    # Assert
+    assert result["stdout"] == "ready", result
+
+
 def test_execute_without_timeout_value_returns_success_true():
     # Arrange
     from scitex_sh._execute import execute
@@ -360,6 +404,26 @@ def test_execute_echo_unicode_argument_preserves_characters_in_stdout():
     result = execute(["echo", "日本語テスト"], verbose=False)
     # Assert
     assert "日本語テスト" in result["stdout"]
+
+
+def test_execute_buffered_replaces_invalid_utf8_on_stdout():
+    # Arrange
+    from scitex_sh._execute import execute
+    cmd = ["printf", r"ok\377"]
+    # Act
+    result = execute(cmd, verbose=False)
+    # Assert
+    assert result == {"stdout": "ok\ufffd", "stderr": "", "exit_code": 0, "success": True}
+
+
+def test_execute_buffered_replaces_invalid_utf8_on_stderr():
+    # Arrange
+    from scitex_sh._execute import execute
+    cmd = ["sh", "-c", r"printf 'err\376' >&2; exit 3"]
+    # Act
+    result = execute(cmd, verbose=False)
+    # Assert
+    assert result == {"stdout": "", "stderr": "err\ufffd", "exit_code": 3, "success": False}
 
 
 def test_execute_true_command_yields_empty_stdout_string():
