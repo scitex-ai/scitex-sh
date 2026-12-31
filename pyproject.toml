@@ -4,12 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "scitex-sh"
-version = "0.2.0"
+version = "0.3.0"
 description = "Safe subprocess wrapper (list-only, no shell injection) with stream/timeout support — standalone module from the SciTeX ecosystem"
 readme = "README.md"
 license = "AGPL-3.0-only"
 requires-python = ">=3.9"
-authors = [{name = "Yusuke Watanabe", email = "ywatanabe@scitex.ai"}]
+authors = [{name = "SciTeX"}]
 keywords = ["scitex", "shell", "subprocess", "safe-shell"]
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -25,7 +25,8 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "pytest",
-    "pytest-cov",
+    "coverage[toml]>=7.10",  # patch = ["subprocess"] below
+    "pytest-cov>=7.0.0",
     "ruff",
     "scitex-dev>=0.11.7",
 ]
@@ -35,21 +36,22 @@ docs = [
     "myst-parser>=2.0",
     "sphinx-copybutton>=0.5",
     "sphinx-autodoc-typehints>=1.25",
+    "tomli>=1.1; python_version < '3.11'",
 ]
 all = [
     "scitex-sh[dev,docs]",
 ]
 
 [project.urls]
-Homepage = "https://github.com/ywatanabe1989/scitex-sh"
-Repository = "https://github.com/ywatanabe1989/scitex-sh"
+Homepage = "https://github.com/scitex-ai/scitex-sh"
+Repository = "https://github.com/scitex-ai/scitex-sh"
 Documentation = "https://scitex-sh.readthedocs.io"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-scitex_sh = ["_skills/**/*.md"]
+scitex_sh = ["_skills/**/*.md", "_sphinx_html/**/*"]
 
 [project.entry-points."scitex_dev.skills"]
 scitex-sh = "scitex_sh"
@@ -62,6 +64,7 @@ addopts = ["--disable-warnings"]
 parallel = true
 source = ["scitex_sh"]
 concurrency = ["multiprocessing", "thread"]
+patch = ["subprocess"]
 
 [tool.ruff]
 target-version = "py39"

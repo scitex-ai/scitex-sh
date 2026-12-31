@@ -5,7 +5,18 @@ All notable changes to `scitex-sh` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.3.0] - 2027-01-01
+
+### Changed
+
+- The legacy shell helpers send command diagnostics through SciTeX logging.
+- Offline API documentation is included in the wheel.
+
+### Fixed
+
+- Buffered timeouts return promptly when descendants keep output pipes open.
+- Streaming timeouts report the exit status and retain output already written.
+- Both execution modes replace invalid UTF-8, and streaming preserves characters split across reads.
 
 ## [0.2.0]
 

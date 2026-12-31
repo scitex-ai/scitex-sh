@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Time-stamp: "2024-01-29 07:36:39 (ywatanabe)"
 
 import os
 import subprocess

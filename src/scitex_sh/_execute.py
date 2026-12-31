@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Timestamp: "2025-10-29 07:23:56 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex-code/src/scitex/sh/_execute.py
 # ----------------------------------------
 from __future__ import annotations
 
@@ -13,6 +11,7 @@ __DIR__ = os.path.dirname(__FILE__)
 
 __FILE__ = __file__
 
+import codecs
 import subprocess
 import sys
 import time
@@ -23,35 +22,27 @@ from ._security import validate_command
 from ._types import CommandInput, ShellResult
 
 logger = slogging.getLogger(__name__)
-# verbose=True echoes the command and relays the child's output verbatim;
-# that relay is payload, so it goes through the prefix-free console.
+# Keep the command echo and buffered output free of logging prefixes.
 _out = slogging.getPlainConsole(__name__)
 
 
-class _LineRelay:
-    """Relay streamed bytes to the plain console one complete line at a time.
-
-    Chunks from a non-blocking pipe can end mid-line; the tail is held until
-    its newline arrives (or ``close()`` flushes it).
-    """
+class _StreamRelay:
+    """Decode and display output as each chunk arrives."""
 
     def __init__(self, color: str | None = None) -> None:
         self._color = color
-        self._pending = ""
+        self._decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
 
-    def _emit(self, line: str) -> None:
-        _out.emit(_color(line, self._color) if self._color else line)
+    def _write(self, text: str) -> None:
+        if text:
+            sys.stdout.write(_color(text, self._color) if self._color else text)
+            sys.stdout.flush()
 
     def feed(self, chunk: bytes) -> None:
-        text = self._pending + chunk.decode("utf-8", errors="replace")
-        *lines, self._pending = text.split("\n")
-        for line in lines:
-            self._emit(line)
+        self._write(self._decoder.decode(chunk))
 
     def close(self) -> None:
-        if self._pending:
-            self._emit(self._pending)
-            self._pending = ""
+        self._write(self._decoder.decode(b"", final=True))
 
 
 # Minimal ANSI-color helper — replaces scitex.str.color_text so the package
@@ -105,10 +96,10 @@ def execute(
 
     Returns:
     - ShellResult dict with stdout, stderr, exit_code, success
+    - On timeout, both modes return success=False with a message in stderr.
 
     Raises:
     - TypeError: If command is a string (not allowed for security)
-    - subprocess.TimeoutExpired: If command exceeds timeout
 
     Examples:
     - sh(['ls', '-la'])
@@ -140,23 +131,33 @@ def _execute_buffered(
         stderr=subprocess.PIPE,
     )
 
+    timed_out = False
     try:
         stdout_bytes, stderr_bytes = process.communicate(timeout=timeout)
     except subprocess.TimeoutExpired:
+        timed_out = True
         process.kill()
-        stdout_bytes, stderr_bytes = process.communicate()
+        # A descendant may hold the pipes open after the child exits.
+        try:
+            stdout_bytes, stderr_bytes = process.communicate(timeout=0.1)
+        except subprocess.TimeoutExpired as exc:
+            stdout_bytes = exc.output or b""
+            stderr_bytes = exc.stderr or b""
+            process.stdout.close()
+            process.stderr.close()
+            process.wait()
         timeout_msg = f"Command timed out after {timeout} seconds"
         stderr_bytes = stderr_bytes + b"\n" + timeout_msg.encode("utf-8")
 
-    stdout = stdout_bytes.decode("utf-8").strip()
-    stderr = stderr_bytes.decode("utf-8").strip()
+    stdout = stdout_bytes.decode("utf-8", errors="replace").strip()
+    stderr = stderr_bytes.decode("utf-8", errors="replace").strip()
     exit_code = process.returncode
 
     result: ShellResult = {
         "stdout": stdout,
         "stderr": stderr,
         "exit_code": exit_code,
-        "success": exit_code == 0,
+        "success": not timed_out and exit_code == 0,
     }
 
     if verbose:
@@ -188,9 +189,10 @@ def _execute_with_streaming(
 
     stdout_data = []
     stderr_data = []
-    stdout_relay = _LineRelay()
-    stderr_relay = _LineRelay(color="red")
-    start_time = time.time()
+    stdout_relay = _StreamRelay()
+    stderr_relay = _StreamRelay(color="red")
+    timeout_msg = None
+    start_time = time.monotonic()
 
     # Use non-blocking reads
     import fcntl
@@ -204,17 +206,15 @@ def _execute_with_streaming(
 
     try:
         while True:
-            # Check timeout
-            if timeout and (time.time() - start_time) > timeout:
-                process.kill()
-                timeout_msg = f"Command timed out after {timeout} seconds"
-                if verbose:
-                    logger.error(timeout_msg)
-                stderr_data.append(timeout_msg.encode())
-                break
-
-            # Check if process has finished
             poll_result = process.poll()
+            if (
+                poll_result is None
+                and timeout is not None
+                and time.monotonic() - start_time >= timeout
+            ):
+                process.kill()
+                poll_result = process.wait()
+                timeout_msg = f"Command timed out after {timeout} seconds"
 
             # Read available data from stdout
             try:
@@ -261,13 +261,21 @@ def _execute_with_streaming(
             # Small sleep to prevent CPU spinning
             time.sleep(0.05)
 
-    except Exception:
+    except BaseException:
         process.kill()
+        process.wait()
         raise
     finally:
+        process.stdout.close()
+        process.stderr.close()
         if verbose:
             stdout_relay.close()
             stderr_relay.close()
+
+    if timeout_msg:
+        if verbose:
+            logger.error(timeout_msg)
+        stderr_data.append(b"\n" + timeout_msg.encode())
 
     stdout = b"".join(stdout_data).decode("utf-8", errors="replace").strip()
     stderr = b"".join(stderr_data).decode("utf-8", errors="replace").strip()
@@ -277,7 +285,7 @@ def _execute_with_streaming(
         "stdout": stdout,
         "stderr": stderr,
         "exit_code": exit_code,
-        "success": exit_code == 0,
+        "success": timeout_msg is None and exit_code == 0,
     }
 
     return result

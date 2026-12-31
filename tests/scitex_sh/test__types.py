@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# Timestamp: "2026-05-18 (ywatanabe)"
 # File: tests/scitex_sh/test__types.py
 
 """Tests for shell command type definitions.
