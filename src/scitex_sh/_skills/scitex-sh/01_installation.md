@@ -13,8 +13,7 @@ tags: [scitex-sh-installation]
 pip install scitex-sh
 ```
 
-Pure-Python; no required runtime dependencies (built on stdlib
-`subprocess`).
+Pure Python. Commands run through the standard-library `subprocess` module.
 
 ## Verify
 
@@ -27,7 +26,7 @@ python -c "from scitex_sh import sh; print(sh(['echo', 'ok'], verbose=False))"
 ## Editable install (development)
 
 ```bash
-git clone https://github.com/ywatanabe1989/scitex-sh
+git clone https://github.com/scitex-ai/scitex-sh
 cd scitex-sh
 pip install -e '.[dev]'
 ```

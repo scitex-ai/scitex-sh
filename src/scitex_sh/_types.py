@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Timestamp: "2025-10-29 07:24:01 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex-code/src/scitex/sh/_types.py
 # ----------------------------------------
 from __future__ import annotations
 

@@ -24,8 +24,7 @@ You retain full copyright ownership of your contributions.
 
 ### 2. You grant a broad license to the project
 
-You grant Yusuke Watanabe, and any successor entity operating the SciTeX
-project (the "Project Lead"), a perpetual, worldwide, non-exclusive,
+You grant the SciTeX Project Lead identified in the [CLA dated 2026-03-12](https://github.com/scitex-ai/scitex-sh/blob/v0.2.0/CLA.md#2-you-grant-a-broad-license-to-the-project), and any successor entity operating the SciTeX project, a perpetual, worldwide, non-exclusive,
 royalty-free, irrevocable license to:
 
 - Use, reproduce, modify, and distribute your contributions.
@@ -76,5 +75,4 @@ successful open-source projects with dual-licensing models.
 
 ## Questions
 
-If you have questions about this CLA, please open an issue or contact
-ywatanabe@scitex.ai.
+If you have questions about this CLA, please open an issue.
