@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Timestamp: "2025-10-29 07:23:58 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex-code/src/scitex/sh/_security.py
 # ----------------------------------------
 from __future__ import annotations
 

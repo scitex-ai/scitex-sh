@@ -20,5 +20,9 @@ venv/
 !.scitex/dev/config.yaml
 docs/sphinx/_build/
 docs/sphinx/api/
+src/scitex_sh/_sphinx_html/.buildinfo
+src/scitex_sh/_sphinx_html/.doctrees/
+src/scitex_sh/_sphinx_html/_sources/
+src/scitex_sh/_sphinx_html/**/fonts/
 *.swp
 .DS_Store

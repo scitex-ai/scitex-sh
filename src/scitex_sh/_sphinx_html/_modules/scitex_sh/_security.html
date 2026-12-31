@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_sh._security &mdash; scitex-sh 0.2.0 documentation</title>
+  <title>scitex_sh._security &mdash; scitex-sh 0.3.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -14,7 +14,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=938c9ccc"></script>
+      <script src="../../_static/documentation_options.js?v=0926e583"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -76,8 +76,6 @@
   <h1>Source code for scitex_sh._security</h1><div class="highlight"><pre>
 <span></span><span class="ch">#!/usr/bin/env python3</span>
 <span class="c1"># -*- coding: utf-8 -*-</span>
-<span class="c1"># Timestamp: "2025-10-29 07:23:58 (ywatanabe)"</span>
-<span class="c1"># File: /home/ywatanabe/proj/scitex-code/src/scitex/sh/_security.py</span>
 <span class="c1"># ----------------------------------------</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
@@ -97,14 +95,15 @@
 
 <span class="k">def</span><span class="w"> </span><span class="nf">validate_command</span><span class="p">(</span><span class="n">command_str_or_list</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Validates command for security issues.</span>
+<span class="sd">    Validates a command list. Shell metacharacters are allowed because</span>
+<span class="sd">    execute() passes arguments directly to the program without a shell.</span>
 
 <span class="sd">    Parameters:</span>
 <span class="sd">    - command_str_or_list: Command string or list to validate</span>
 
 <span class="sd">    Raises:</span>
 <span class="sd">    - TypeError: If command is a string (not allowed for security)</span>
-<span class="sd">    - ValueError: If command contains dangerous characters</span>
+<span class="sd">    - ValueError: If an argument contains a null byte (NUL)</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">command_str_or_list</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
         <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
@@ -152,7 +151,7 @@
   <hr/>
 
   <div role="contentinfo">
-    <p>&#169; Copyright 2026, Yusuke Watanabe.</p>
+    <p>&#169; Copyright 2026, SciTeX.</p>
   </div>
 
   Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a

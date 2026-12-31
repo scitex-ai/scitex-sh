@@ -1,18 +1,21 @@
 """Sphinx configuration for scitex-sh."""
 
-import os
 import sys
-
-sys.path.insert(0, os.path.abspath("../../src"))
-
-project = "scitex-sh"
-copyright = "2026, Yusuke Watanabe"
-author = "Yusuke Watanabe"
+from pathlib import Path
 
 try:
-    from scitex_sh import __version__ as release
-except ImportError:
-    release = "0.1.0"
+    import tomllib
+except ModuleNotFoundError:
+    import tomli as tomllib
+
+root = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(root / "src"))
+
+project = "scitex-sh"
+copyright = "2026, SciTeX"
+author = "SciTeX"
+with (root / "pyproject.toml").open("rb") as metadata:
+    release = tomllib.load(metadata)["project"]["version"]
 
 extensions = [
     "sphinx.ext.autodoc",
@@ -49,6 +52,7 @@ source_suffix = {".rst": "restructuredtext", ".md": "markdown"}
 
 html_theme = "sphinx_rtd_theme"
 html_static_path = ["_static"]
+html_copy_source = False
 
 intersphinx_mapping = {
     "python": ("https://docs.python.org/3", None),

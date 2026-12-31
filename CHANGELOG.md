@@ -5,24 +5,18 @@ All notable changes to `scitex-sh` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.3.0] - 2027-01-01
+
+### Changed
+
+- The legacy shell helpers send command diagnostics through SciTeX logging.
+- Offline API documentation is included in the wheel.
 
 ### Fixed
 
-- Streaming timeouts now wait for the killed command and collect pending
-  output before returning its exit code.
-- Buffered timeouts no longer wait indefinitely for descendants to close
-  inherited pipes. A timeout returns `success=False` even if the command exited 0.
-- Buffered output now uses the same replacement character as streaming output
-  for invalid UTF-8 in stdout and stderr.
-- Corrected the docstrings for timeout results and null bytes in arguments.
-- The release job runs on every runner. Before, it stopped on all runners outside the
-  university cluster, because it made its scratch folder under `/data/gpfs`. It now
-  uses the folder of the job and checks the image against its known digest.
-- Running the tests no longer writes a `.pth` file into the site-packages of the
-  environment. That file stayed there afterwards, and every start of Python printed
-  an error where `coverage` was not installed. Child processes are now measured by
-  coverage's own setting in `pyproject.toml`.
+- Buffered timeouts return promptly when descendants keep output pipes open.
+- Streaming timeouts report the exit status and retain output already written.
+- Both execution modes replace invalid UTF-8, and streaming preserves characters split across reads.
 
 ## [0.2.0]
 
